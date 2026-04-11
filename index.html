@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PongHub — Il tennis tavolo italiano in un'app</title>
+  <meta name="description" content="PongHub: classifiche FITET, campionati, risultati live e FantaPing, il fantasy game del ping pong italiano." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0a0a0c;
+      --surface: #111114;
+      --surface2:#18181d;
+      --border:  #222228;
+      --accent:  #00e5a0;
+      --teal:    #00c8c8;
+      --purple:  #9664ff;
+      --text:    #f0f0f4;
+      --muted:   #b8b8cc;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,12,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { font-weight: 700; font-size: 18px; letter-spacing: -0.5px; }
+    .nav-logo span { color: var(--accent); }
+    .nav-cta {
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 20px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 80px 24px 64px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .hero-badge span { color: var(--accent); font-weight: 600; }
+    .hero h1 {
+      font-size: clamp(36px, 8vw, 60px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .hero h1 em { color: var(--accent); font-style: normal; }
+    .hero p {
+      font-size: 17px;
+      color: var(--muted);
+      margin-bottom: 36px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      transition: opacity .15s;
+    }
+    .btn-primary:hover { opacity: .85; }
+    .btn-primary svg { width: 20px; height: 20px; }
+
+    /* ── FEATURES ── */
+    .section { padding: 64px 24px; max-width: 1000px; margin: 0 auto; }
+    .section-label {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      text-align: center;
+      font-size: clamp(24px, 5vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 40px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .feature-icon {
+      width: 44px; height: 44px;
+      background: var(--surface2);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+    .feature-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p { font-size: 14px; color: var(--muted); }
+
+    /* ── SCREENSHOTS ── */
+    .screenshots-section { padding: 64px 0; }
+    .screenshots-section .section-label,
+    .screenshots-section .section-title { padding: 0 24px; }
+    .screenshots-scroll {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding: 16px 24px 24px;
+      scrollbar-width: none;
+    }
+    .screenshots-scroll::-webkit-scrollbar { display: none; }
+    .screenshot-item {
+      flex: 0 0 auto;
+      width: 200px;
+      height: 433px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .screenshot-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    /* ── FANTAPING ── */
+    .fantaping-section {
+      padding: 64px 24px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .fantaping-card {
+      background: linear-gradient(135deg, #111114 0%, #18181d 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      .fantaping-card { grid-template-columns: 1fr; gap: 32px; padding: 32px 24px; }
+    }
+    .fantaping-eyebrow {
+      font-size: 12px; font-weight: 700; letter-spacing: 2px;
+      color: var(--purple); text-transform: uppercase; margin-bottom: 12px;
+    }
+    .fantaping-card h2 {
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 800; letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+    .fantaping-card h2 em { color: var(--accent); font-style: normal; }
+    .fantaping-card p { font-size: 15px; color: var(--muted); margin-bottom: 24px; }
+    .fantaping-features { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .fantaping-features li {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; color: var(--muted);
+    }
+    .fantaping-features li::before {
+      content: '✓';
+      color: var(--accent);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .fantaping-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .stat-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+    .stat-card .stat-num {
+      font-size: 32px; font-weight: 800; color: var(--accent);
+      letter-spacing: -1px; display: block; margin-bottom: 4px;
+    }
+    .stat-card .stat-label { font-size: 13px; color: var(--muted); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer a { color: var(--accent); }
+    footer .footer-links { display: flex; gap: 24px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Pong<span>Hub</span></div>
+    <a class="nav-cta" href="https://play.google.com/store/apps/details?id=com.pietrolo.ponghub" target="_blank">
+      Scarica ora
+    </a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">🏓 <span>Disponibile su Android</span></div>
+    <h1>Il tennis tavolo italiano<br>in un'<em>app</em></h1>
+    <p>Classifiche FITET, campionati, risultati live e molto altro. Tutto quello che ti serve per seguire il ping pong italiano.</p>
+    <div class="hero-btns">
+      <a class="btn-primary" href="https://play.google.com/store/apps/details?id=com.pietrolo.ponghub" target="_blank">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.3.17.64.24.99.2l12.6-11.76L13.64 9l-10.46 14.76zM20.3 10.34l-2.73-1.57-3.28 3.06 3.28 3.06 2.76-1.59c.79-.45.79-1.51-.03-1.96zM2.4.54C2.15.91 2 1.38 2 1.96v20.08c0 .58.14 1.05.4 1.42L14.82 12 2.4.54zM16.77 2.2 4.17.04c-.35-.05-.69.02-.99.19L16.32 12.5l3.13-2.92-2.68-7.38z"/></svg>
+        Google Play
+      </a>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section">
+    <div class="section-label">Funzionalità</div>
+    <h2 class="section-title">Tutto il ping pong italiano</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🏆</div>
+        <h3>Classifiche FITET</h3>
+        <p>Consulta le classifiche ufficiali FITET aggiornate in tempo reale. Cerca qualsiasi giocatore italiano.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚔️</div>
+        <h3>Campionati live</h3>
+        <p>Segui gironi, squadre e risultati dei campionati italiani. Tutte le serie, da A1 fino ai campionati regionali.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⭐</div>
+        <h3>Giocatori preferiti</h3>
+        <p>Salva i tuoi giocatori preferiti e tieni d'occhio i loro risultati, statistiche e partite.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎮</div>
+        <h3>FantaPing</h3>
+        <p>Il fantasy game del ping pong italiano. Crea la tua squadra e sfida altri appassionati ogni giornata.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENSHOTS -->
+  <section class="screenshots-section">
+    <div class="section-label">Screenshot</div>
+    <h2 class="section-title">Scopri l'app</h2>
+    <div class="screenshots-scroll">
+      <div class="screenshot-item">
+        <img src="assets/screen1.png" alt="Home" onerror="this.parentElement.innerHTML='Home'" />
+      </div>
+      <div class="screenshot-item">
+        <img src="assets/screen2.png" alt="Classifiche" onerror="this.parentElement.innerHTML='Classifiche'" />
+      </div>
+      <div class="screenshot-item">
+        <img src="assets/screen3.png" alt="Campionati" onerror="this.parentElement.innerHTML='Campionati'" />
+      </div>
+      <div class="screenshot-item">
+        <img src="assets/screen4.png" alt="FantaPing" onerror="this.parentElement.innerHTML='FantaPing'" />
+      </div>
+      <div class="screenshot-item">
+        <img src="assets/screen5.png" alt="Giocatore" onerror="this.parentElement.innerHTML='Dettaglio giocatore'" />
+      </div>
+    </div>
+  </section>
+
+  <!-- FANTAPING -->
+  <section class="fantaping-section">
+    <div class="fantaping-card">
+      <div>
+        <div class="fantaping-eyebrow">FantaPing</div>
+        <h2>Il fantasy game del<br><em>ping pong</em></h2>
+        <p>Scegli i tuoi giocatori, costruisci la squadra perfetta e sfida altri appassionati nelle leghe pubbliche ogni giornata di campionato.</p>
+        <ul class="fantaping-features">
+          <li>Crea e gestisci la tua squadra</li>
+          <li>Mercato giocatori settimanale</li>
+          <li>Leghe pubbliche multigiocatore</li>
+          <li>Punteggi basati sui risultati reali FITET</li>
+          <li>Classifiche live durante le giornate</li>
+        </ul>
+      </div>
+      <div class="fantaping-stats">
+        <div class="stat-card">
+          <span class="stat-num">🏓</span>
+          <span class="stat-label">Giocatori FITET</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">🏆</span>
+          <span class="stat-label">Tornei & Campionati</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">⚡</span>
+          <span class="stat-label">Risultati live</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">🎮</span>
+          <span class="stat-label">Fantasy game</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-links">
+      <a href="https://play.google.com/store/apps/details?id=com.pietrolo.ponghub" target="_blank">Google Play</a>
+      <a href="mailto:pietrolo94@gmail.com">Contatti</a>
+    </div>
+    <p>© 2026 PongHub · Tutti i diritti riservati</p>
+  </footer>
+
+</body>
+</html>
